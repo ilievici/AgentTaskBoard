@@ -16,9 +16,13 @@ their documentation (together, "the software").
 - Sell, rent, lend, or sublicense the software.
 - Share or publish copies of the software, in whole or in part. Point others to the official download page
   instead: <https://github.com/ilievici/AgentTaskBoard/releases>.
-- Modify, translate, decompile, disassemble, or reverse engineer the software, except where the law allows it in
-  spite of this limit.
+- Share or publish a modified version of the software, or code taken from it.
 - Remove or change any copyright notice in the software.
+
+## Looking inside the software
+
+You may inspect, decompile and analyse the software to check what it does, to review its security, or to make it
+work with your own tools. You may publish what you find. You may not publish the code you got that way.
 
 ## Your data and your code
 
@@ -27,7 +31,7 @@ The tasks, documents and code you work on with the software belong to you. The a
 ## Agents and third-party services
 
 The software starts agent programs that you install and sign in to yourself, such as Claude Code, and can call
-services you set up, such as Jira and GitHub. Their own terms cover them. You are responsible for what the agents
+services you set up, such as GitHub. Their own terms cover them. You are responsible for what the agents
 do in your repositories, for the commands you approve, and for the costs of their use. Review an agent's work
 before you merge or ship it.
 

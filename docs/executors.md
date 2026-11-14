@@ -31,7 +31,8 @@ The script sets these variables for the agent:
 - Command `claude`, arguments `-p --output-format stream-json --verbose`, prompt on standard input.
 - The adapter adds `--model`, `--permission-mode`, `--allowedTools`, `--disallowedTools`, one `--add-dir` per
   repository, `--resume` when it answers a question, and the board's MCP server with `--mcp-config`.
-- With approvals on the board, a command outside the allowed tools waits on the task page for Allow or Deny.
+- The board checks each command the agent asks for. Read-only commands, local git and the build and test commands of
+  the repository run without asking. Anything else waits on the task page for Allow, Always allow or Deny.
 
 ### Cursor CLI
 

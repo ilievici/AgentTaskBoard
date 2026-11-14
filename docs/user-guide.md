@@ -1,7 +1,7 @@
 # User guide
 
-Agent Task Board turns a Jira ticket into a task folder, has an agent plan and implement it, and shows every task
-on one board. This page explains each part.
+Agent Task Board turns a task you describe into a task folder, has an agent plan and implement it, and shows every
+task on one board. It runs on Windows only. This page explains each part.
 
 ## Start the board
 
@@ -21,9 +21,7 @@ Before your first task, open **Settings** and check these:
 
 1. **Paths > Tasks root.** Where task folders go. Default: `AgentTasks` in your user folder.
 2. **Paths > Repositories.** The local clones you work on. They show as one-click choices on new tasks.
-3. **Jira.** Site URL, account email, default project such as `SFM`, then **Save token** with an
-   [API token](https://id.atlassian.com/manage-profile/security/api-tokens).
-4. **Executors > Claude Code.** The command (`claude`, or a full path), the model and the permission mode.
+3. **Executors > Claude Code.** The command (`claude`, or a full path), the model and the permission mode.
 
 ## Profiles
 
@@ -45,6 +43,19 @@ the ID of a shipped profile replaces it.
 new profile. Changing the profile replaces the task types and columns. A column that still holds tasks stays on the
 board, and your other settings don't change. A template you saved in Settings wins over the profile's.
 
+The profiles other than Software development are for work without code. On those, a task has folders with documents
+the agent reads, the agent writes what it produces into the `output` folder of the task, and the task page lists
+those files under **Outputs**. The Files tab, Open PR, Terminal and VS Code are hidden. Where a profile has a sign-off
+column, such as Lawyer sign-off, Close moves the task there and a person moves it to Done. The agent writes Markdown
+and CSV files, not Word or Excel files.
+
+## Command approvals
+
+The board checks every command the agent wants to run. Read-only commands, local git such as `git commit`, and the
+build and test commands of the tools a repository uses run without asking. The board asks you on the task page for
+the rest. **Always allow** saves a rule for the repositories of the task, and Settings > Approvals lists the rules.
+Blocked tools, such as `git push`, are refused without asking.
+
 ## The lifecycle
 
 | Step | You click | What happens | Column |
@@ -63,13 +74,13 @@ You can also drag a card to any column. That only changes the status, it starts 
 
 ## The board
 
-- Each card shows the ticket ID (click it to open Jira when the ID is a Jira key), the title, repositories, tags,
+- Each card shows the ticket ID (click it to open the ticket when the task has a ticket link), the title, repositories, tags,
   pull requests the agent opened, step progress, the next step, the last activity and the executor.
-- The ticket ID is optional and works with any system: `SFM-1234`, `#482`, `INC0012345`.
+- The ticket ID is optional and works with any system: `ID-1234`, `#482`, `INC0012345`.
 - Click the arrow on a card to see all its steps.
 - A blue border and a spinning badge mean an agent runs on the task now.
 - Each column has its own color. Change it in Settings > Board.
-- Search with free text, or narrow with `tag:dapr`, `repo:planner`, `status:review`, `component:planner`.
+- Search with free text, or narrow with `tag:billing`, `repo:planner`, `status:review`.
 - The board updates by itself when files change, including edits you make outside the tool.
 
 ### Archive
@@ -139,9 +150,10 @@ Plan and Run go through a queue. When a slot is free the run starts at once. Oth
   task's runs reach its budget, the queue starts no more runs for that task. When the runs that started today reach
   the daily budget, the queue starts nothing until midnight. Running agents finish. The timeline says when a run
   crossed a budget, and the board header shows what today cost. Empty means no limit.
-- **Start at 22:00** on the board holds Plan and Run requests until that time, then starts them. Click it before you
-  leave, queue the tasks, and they run overnight. Set the time in Settings > Start the queue at. Resume starts them
-  at once.
+- **Schedule work** on the board starts the tasks in Planned at a time you pick. Clear the box of a task to leave it
+  out. Scheduling a task approves its plan. **Run** on a scheduled task starts it right away. The board must stay
+  open and the PC awake.
+- A new board starts with a daily budget of 20 USD. Change it in Settings > Queue and budgets.
 
 ### Worktrees
 
@@ -217,8 +229,7 @@ Before you use it:
   with `ANTHROPIC_API_KEY`.
 - Run `claude --remote-control` once in a terminal and accept its confirmation. Trust the tasks root folder once
   too, so the task folders don't ask.
-- On Windows the session opens in a console window. Leave it open: closing it ends the run. On Linux and macOS it
-  runs under `script` without a window.
+- The session opens in a console window. Leave it open: closing it ends the run.
 
 ### External links
 
@@ -252,25 +263,21 @@ Click a file to open it. Images, PDFs and text open in the browser. Other files 
 ## Memory
 
 When you close a task, the agent writes `memory.md`: what worked, what failed, decisions, gotchas and snippets. The
-front matter lists tags, repositories and Jira components.
+front matter lists tags and repositories.
 
-When you plan a new task, the plan dialog lists memories from tasks that share a tag, repository, component or Jira
-project. Tick the ones you want, and they go into the prompt. Search all memories on the **Memory** page.
+When you plan a new task, the board adds the memories of the 3 closed tasks that best match it: a shared repository
+counts most, then a shared tag. The timeline shows which ones went in. Search all memories on the **Memory** page.
 
 ## Knowledge
 
 The Knowledge page turns what tasks learned into something you can browse and reuse.
 
-- **Tasks and files** is a graph the board builds by itself: tasks, their repositories, tags, Jira components and
-  the files their runs edited. Two tasks that edited the same file share the file node, so you see where work
+- **Tasks and files** is a graph the board builds by itself: tasks, their repositories, tags and the files
+  their runs edited. Two tasks that edited the same file share the file node, so you see where work
   overlaps. Click a node to see its links, and **Open task** for a task node.
-- **Build graph** copies every `memory.md` to `memories/` in the knowledge folder and runs
-  [graphify](https://github.com/safishamsi/graphify) on it through Claude Code. Install it once with
-  `pip install graphifyy` and `graphify install`. The page then shows **Graphify concepts**, the
-  **Graph report** (`GRAPH_REPORT.md`) and a link to graphify's own `graph.html`.
 - **Compact memories** has an agent merge every memory into `KNOWLEDGE.md`: grouped by repository and topic, without
-  duplicates, each bullet with the tasks it comes from. Every plan run gets it under the learnings from earlier
-  tasks, up to the word limit in Settings.
+  duplicates, each bullet with the tasks it comes from. Plan runs don't get it. Read it yourself, or use it as the
+  start of a repository's `CLAUDE.md`.
 - **Suggest skills** has an agent read every memory and what happened during the tasks: the questions it asked,
   your answers, the commands it asked to run, warnings and rejected plans. For a lesson that shows up in at least
   three tasks, it drafts a skill. The **Skills** tab lists the suggestions with their source tasks. Click
@@ -285,8 +292,8 @@ The Knowledge page turns what tasks learned into something you can browse and re
 ## The task folder
 
 ```
-SFM-1234-flight-plan-polling/
-  task.json          status, repositories, tags, executor, Jira data
+ID-1234-flight-plan-polling/
+  task.json          status, repositories, tags, executor, ticket ID and link
   scope.md           the ticket plus your notes
   spec.md            spec-kit spec
   plan.md            the plan the agent wrote
@@ -302,7 +309,7 @@ SFM-1234-flight-plan-polling/
   runs/
     2026-11-07T10-15-00.json         the run record
     2026-11-07T10-15-00.prompt.md    the exact prompt
-    2026-11-07T10-15-00.cmd          the launcher script (.sh on Linux and macOS)
+    2026-11-07T10-15-00.cmd          the launcher script
     2026-11-07T10-15-00.log          the output
     2026-11-07T10-15-00.exit         the exit code
     2026-11-07T10-15-00.events.jsonl tool events
@@ -350,7 +357,7 @@ without a restart.
   dash, so a manual task gets `flight-plan-polling`. Add `:lower` or `:upper` to change the case:
   `task/{key:lower}/{slug}` gives `task/abc-123/fix-login`.
 - **Templates.** The plan, re-plan, implement and close prompts, and the files a new task starts with. Placeholders
-  such as `{{scope}}`, `{{steps}}`, `{{memory}}` and `{{jira.description}}` are listed on the page. A changed template
+  such as `{{scope}}`, `{{steps}}`, `{{memory}}` and `{{ticket.description}}` are listed on the page. A changed template
   is used by the next run. **Reset to default** brings back the built-in text.
 - **Executors.** Claude Code, and Cursor CLI (off until you turn it on). Add any other agent CLI. See
   [executors.md](executors.md) for Cursor, Codex, Gemini CLI, Aider and how to write an adapter.
@@ -362,7 +369,7 @@ without a restart.
   change it. If you clear the field, the board saves English. In the
   repositories the agent keeps the language the code and commits already use. Templates can place `{{language}}`.
 - **Task types.** Feature, Bug, Chore and Investigation come built in, and you can add your own. Each type has
-  instructions for the agent, a step skeleton, and the Jira issue types that pick it.
+  instructions for the agent and a step skeleton.
   - Every task file is optional, `scope.md` too. The agent reads the task files with content and skips the ones
     with only headings. It writes `spec.md` only when a change needs one.
 - **Link rules.** Which addresses in the agent's output become links of the task. Each rule has a regular
@@ -374,7 +381,7 @@ without a restart.
   password or token. Every run gets them as environment variables named after the ID: `NEXUS_URL`, `NEXUS_USER` and
   `NEXUS_PASSWORD` for the ID `nexus`. The agent decides when it needs them.
   - The password comes from an environment variable you name, such as `NEXUS_PASSWORD`, or you save it in Settings,
-    where it is stored encrypted like the Jira token. A saved password wins. On Windows the board also reads your
+    where it is stored encrypted with Windows DPAPI. A saved password wins. The board also reads your
     user and system variables, so a variable you set after the board started works without a restart.
   - Write `%NAME%` in the address or user to read them from an environment variable, such as `%NEXUS_USER%`.
   - The values go to the agent's process only. They are not in the run script, the prompt or `settings.json`. The
@@ -394,18 +401,17 @@ without a restart.
 - **Summary word limit.** The most words the agent may write in `summary.md`. 2000 by default. The timeline warns
   when a summary is longer.
 - **Look.** The palette button in the header sets the theme (system, light, dark), the size (compact, default,
-  large, extra large) and the accent color, the same way as in HourLog. The choice applies at once and is kept in
+  large, extra large) and the accent color. The choice applies at once and is kept in
   this browser. The Settings page has the same controls.
 - **Menu click sound.** A short click plays when you pick a header link or a dropdown menu item. Turn it off
   in Settings, under the theme controls. The choice is kept in this browser.
-- **Import and export.** One JSON file with all settings and templates. The Jira token and the connection passwords
-  stay out of it.
+- **Import and export.** One JSON file with all settings and templates. The connection passwords stay out of it.
 
 ## Where the tool's own files are
 
-- Settings and templates: `%LOCALAPPDATA%\AgentBoard` (Windows), `~/.local/share/agentboard` (Linux and macOS).
+- Settings and templates: `%LOCALAPPDATA%\AgentBoard`.
 - Its log: the `logs` folder there, one file per hour, kept for 48 hours.
-- The encrypted Jira token: the `secrets` folder there. Only your Windows account can decrypt it.
+- The encrypted passwords of your connections: the `secrets` folder there. Only your Windows account can decrypt it.
 - Tasks: the tasks root from Settings > Paths, `~/AgentTasks` by default.
 - Knowledge: `<tasks root>-knowledge`, unless you set another folder.
 - The agent library: the `agent-sources` folder in the home folder, one clone per source and `sources.json`.

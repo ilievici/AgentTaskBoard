@@ -1,7 +1,7 @@
 # Agent Task Board
 
-Agent Task Board is a local control panel for work you hand to coding agents such as Claude Code. Paste a Jira ID or
-describe a task. The board creates a task folder, the agent writes a plan and a step list, you approve it, and the
+Agent Task Board is a local control panel for work you hand to coding agents such as Claude Code. Describe a task, with a
+ticket ID if you have one. The board creates a task folder, the agent writes a plan and a step list, you approve it, and the
 board runs the agent and shows each step as it finishes. It runs on your PC and opens in your browser.
 
 ## Download
@@ -12,6 +12,8 @@ board runs the agent and shows each step as it finishes. It runs on your PC and 
 
 The installer isn't signed, so SmartScreen might warn you. Click **More info**, then **Run anyway**.
 Then open **Agent Task Board** from the Start menu. The board opens at <http://localhost:5290>.
+
+Agent Task Board is for Windows only. There is no macOS or Linux version.
 
 You need:
 
@@ -25,13 +27,16 @@ The board runs as you, not as admin, because the agent uses your sign-in, your P
 
 ## Features
 
-- Create a task from a Jira ticket, from a chat, or by hand. Each task is a folder of plain Markdown and JSON.
+- Create a task by hand or from a chat, with a ticket ID and link from any ticket system. Each task is a folder of plain Markdown and JSON.
 - Let the agent write a plan and a step list, then approve, edit or reject it.
 - Run the agent headless and watch each step, run, edited file and question on the task page.
-- Answer the agent's questions and approve the commands it wants to run, from the board.
-- Queue runs, set cost budgets, and start the queue at night.
+- Answer the agent's questions from the board. Reading, local git, and the build and test commands of your repository
+  run without asking. The board asks you for the rest, and **Always allow** remembers your answer per repository.
+- Queue runs, set cost budgets, and schedule the planned tasks to start at a time you pick, such as overnight.
 - Work in a git worktree per task, and open a pull request when the work is done.
-- Keep a memory of each task and build a knowledge base from all of them.
+- Keep a memory of each task. Later plans get the learnings of the tasks that match.
+- Pick a profile for work without code, such as writing, research or legal review. The task page then lists the
+  documents the agent wrote.
 - See metrics for the last 7, 30 or 90 days.
 - Use light, dark or system themes. Read the built-in **Docs** page for every feature.
 
@@ -59,7 +64,12 @@ providers. See [Privacy](PRIVACY.md) for every network call.
 
 ## License
 
-Agent Task Board is freeware. See the [license](LICENSE.md).
+Agent Task Board is freeware. See the [license](LICENSE.md). You may inspect the program to check what it does.
+
+## Security
+
+See [Security](SECURITY.md) for how the board limits what an agent can do, how to check a download, and how to
+report a vulnerability.
 
 ## Support
 
